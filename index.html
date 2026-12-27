@@ -63,9 +63,9 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.0 — حملة المراحل</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.1 — حملة المراحل</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
-<button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين 1 ضد 1</button>
+<button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),mini=document.getElementById('map'),mctx=mini.getContext('2d');
@@ -358,7 +358,7 @@ mctx.fillStyle='#ff382e';mctx.beginPath();mctx.arc(ex,ey,8,0,Math.PI*2);mctx.fil
 mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.stroke();
 mctx.fillStyle='#fff';mctx.font='bold 10px Arial';mctx.textAlign='center';}});
 for(const z of zones){mctx.fillStyle=z.left>0?'#38e07b':'#777';mctx.fillRect(z.x*scaleX-9,z.y*scaleY-3,18,6);mctx.fillRect(z.x*scaleX-3,z.y*scaleY-9,6,18)}
-for(const q of allies){mctx.fillStyle='#2f6bff';mctx.beginPath();mctx.arc(q.x*scaleX,q.y*scaleY,7,0,7);mctx.fill()}
+for(const q of [...allies,...(NET?NET.mates.filter(e=>e.h>0):[])]){mctx.fillStyle='#2f6bff';mctx.beginPath();mctx.arc(q.x*scaleX,q.y*scaleY,7,0,7);mctx.fill()}
 for(const p of props){mctx.fillStyle=p.kind==='L'?'#b9d0d8':'#a97c42';mctx.fillRect(p.x*scaleX-4,p.y*scaleY-4,8,8)}
 if(drop){mctx.fillStyle='#ffd23f';mctx.fillRect(drop.x*scaleX-8,drop.y*scaleY-8,16,16)}
 mctx.fillStyle='#42d9ff';mctx.beginPath();mctx.arc(px*scaleX,py*scaleY,8,0,7);mctx.fill();mctx.strokeStyle='#e7fbff';mctx.lineWidth=2;mctx.stroke();
@@ -397,7 +397,7 @@ const fog=Math.min(.75,d*.055+(h.side?.18:0));ctx.fillStyle=`rgba(20,28,34,${fog
 const FY=H*1.05*zm,proj=(x,y,h)=>{const dx=x-px,dy=y-py,a=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle)),z=Math.max(.12,Math.hypot(dx,dy)*Math.cos(a));return [(.5+a/fov)*W,horizon+(eye-h)*FY/z,z,a]};
 const items=[];
 const add=(x,y,half,draw)=>{const [sx,,d,a]=proj(x,y,0);if(Math.abs(a)>fov*.5+Math.atan(half/Math.max(.3,d)))return;items.push({d,draw:()=>{const w=half/d*W/fov*1.4;ctx.save();ctx.beginPath();let any=false;for(let i=Math.max(0,Math.floor((sx-w)/CW));i<Math.min(rays,(sx+w)/CW);i++)if(zbuf[i]>d-half){ctx.rect(i*CW,0,CW,H);any=true}if(any){ctx.clip();draw(sx,d)}ctx.restore()}})};
-for(const e of (intro?intro.squad:[...enemies.filter(e=>e.h>0||e.dead<1),...allies]))add(e.x,e.y,.45,()=>soldier(e,proj,{ally:allies.includes(e)}));
+for(const e of (intro?intro.squad:[...enemies.filter(e=>e.h>0||e.dead<1),...allies,...(NET?NET.mates.filter(e=>e.h>0||e.dead<1):[])]))add(e.x,e.y,.45,()=>soldier(e,proj,{ally:allies.includes(e)||e.mate}));
 if(cm.off&&!intro)add(me.x,me.y,.4,()=>soldier({x:me.x,y:me.y,face:angle,phase:0,h:1,maxH:1,moving:Math.hypot(moveX,moveY)>.2,muzzle:flash,flinch:0,dead:0},proj,{me:true,ally:false,low:stance*.3}));
 for(const o of loot)add(o.x,o.y,.2,()=>draw3D(o.x,o.y,.09,.1,false,proj,[LOOT[o.t][0],LOOT[o.t][0],'#ffffff']));
 for(const p of props){const L=p.kind==='L',r=L?.34:.42,top=L?.82:.4;add(p.x,p.y,r*1.4,()=>draw3D(p.x,p.y,r,top,L,proj))}
@@ -481,6 +481,7 @@ const mv=hidden?0:Math.min(1,Math.hypot(moveX,moveY));
 if(mv>.2&&onGround){stepT-=dt*mv;if(stepT<=0){stepT=slow||stance?.6:.34;if(!slow&&!stance){noiseBurst(.07,.09,500);for(const e of enemies)if(e.h>0&&Math.hypot(e.x-px,e.y-py)<5){e.alert=Math.max(e.alert,.9);e.lx=px;e.ly=py}}}}
 document.getElementById('hide').style.display=hidden||nearLocker()?'block':'none';enemyGate-=dt;
 for(const z of zones){if(z.left>0&&hp<maxHp&&Math.hypot(px-z.x,py-z.y)<.9){const g=Math.min(maxHp-hp,z.left,40*dt);hp+=g;z.left-=g;if(z.left<.01)z.left=0;document.getElementById('hint').textContent='راك تعمّر في دمك...'}}
+if(NET)for(const m of NET.mates){m.muzzle=Math.max(0,m.muzzle-dt);netSmooth(m,dt)}
 updateAllies(dt);updateExtras(dt);takeLoot();
 if(!onGround){jumpVelocity-=H*1.9*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;onGround=true;soundLand()}}
 let nx=px+(Math.cos(angle)*moveY-Math.sin(angle)*moveX)*dt*spd,ny=py+(Math.sin(angle)*moveY+Math.cos(angle)*moveX)*dt*spd;
@@ -562,75 +563,85 @@ ov.style.display='flex'}
 document.getElementById('start').onclick=async()=>{initAudio();soundClick();document.getElementById('overlay').style.display='none';applyCfg();playIntro(newGame);try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}};
 // ===== online 1v1 (Firebase Realtime Database over REST) =====
 const DB=window.LC_DB||'https://lastcity-45eb3-default-rtdb.europe-west1.firebasedatabase.app';
-const WIN=5;let NET=null;
+const SLOTS=['p1','p2','p3','p4'];let NET=null;
 const roomUrl=(c,sub='')=>`${DB}/rooms/${c}${sub}.json`;
 async function dbReq(method,url,body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
 try{const r=await fetch(url,{method,body:body===undefined?undefined:JSON.stringify(body),signal:ctl.signal,keepalive:method!=='GET'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const panelEl=()=>document.querySelector('#overlay .panel');
 function showPanel(html){panelEl().innerHTML=html;document.getElementById('overlay').style.display='flex'}
-function netLobby(msg=''){showPanel(`<h1>أونلاين 1 ضد 1</h1><p>اللي يقتل ${WIN} مرات هو الرابح.</p><p><button id="mk" class="shopbtn primary">دير غرفة</button></p>
+function netLobby(msg=''){showPanel(`<h1>أونلاين — حتى 4 لاعبين</h1><p>1 ضد 1، 2 ضد 1، 2 ضد 2...</p><p><button id="mk" class="shopbtn primary">دير غرفة</button></p>
 <p><input id="code" inputmode="numeric" maxlength="4" placeholder="كود الغرفة" style="font-size:20px;width:130px;text-align:center;border-radius:8px;padding:6px"> <button id="jn" class="shopbtn primary">ادخل</button></p><p id="nmsg" style="color:#ffd23f">${msg}</p><button id="bk" class="shopbtn">رجوع</button>`);
 document.getElementById('mk').onclick=()=>netHost().catch(netFail);
 document.getElementById('jn').onclick=()=>{const c=document.getElementById('code').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();if(!/^\d{4}$/.test(c)){document.getElementById('nmsg').textContent='اكتب 4 أرقام';return}netJoin(c).catch(netFail)};
 document.getElementById('bk').onclick=()=>location.reload()}
 function netFail(err){console.warn(err);netStop();netLobby('ما قدرتش نتصل بالسيرفر. تأكد من الأنترنت، وأن اللعبة محلولة من رابط GitHub (ماشي من claude.ai).')}
-function newNet(code,me,seed){return {code,me,other:me==='p1'?'p2':'p1',seed,id:Math.random().toString(36).slice(2,8),room:{},shots:0,dm:0,dd:0,n:0,seenDm:0,seenSh:0,base:0,oid:null,kills:0,seen:0,inv:0,busy:false,started:false,es:null,timer:0}}
+function newNet(code,me,seed,team){return {code,me,team,seed,id:Math.random().toString(36).slice(2,8),room:{},peers:{},mates:[],shots:0,dm:{},dd:0,by:'',n:0,inv:0,busy:false,started:false,es:null,timer:0}}
 async function netHost(){initAudio();document.getElementById('nmsg').textContent='...';let code;
 for(let i=0;i<6;i++){code=String(1000+Math.floor(Math.random()*9000));const r=await dbReq('GET',roomUrl(code));if(!r||Date.now()-r.created>36e5)break}
-NET=newNet(code,'p1',1+Math.floor(Math.random()*1e9));
-await dbReq('PUT',roomUrl(code),{seed:NET.seed,created:Date.now()});netListen();
-showPanel(`<h1>${code}</h1><p>أعطي هذا الكود لصاحبك، واستنى يدخل...</p><button id="bk" class="shopbtn">إلغاء</button>`);
-document.getElementById('bk').onclick=()=>{netStop(true);netLobby()}}
+NET=newNet(code,'p1',1+Math.floor(Math.random()*1e9),0);const me=netState();
+await dbReq('PUT',roomUrl(code),{seed:NET.seed,created:Date.now(),p1:me});NET.room={seed:NET.seed,p1:me};netWait();netListen()}
 async function netJoin(code){initAudio();document.getElementById('nmsg').textContent='...';
-const r=await dbReq('GET',roomUrl(code));if(!r||!r.seed){netLobby('ما لقيتش هذي الغرفة');return}if(r.p2&&!r.p2.bye){netLobby('الغرفة عامرة');return}
-NET=newNet(code,'p2',r.seed);NET.room=r;netStart();netListen()}
+const r=await dbReq('GET',roomUrl(code));if(!r||!r.seed){netLobby('ما لقيتش هذي الغرفة');return}if(r.go){netLobby('الماتش بدا من قبل');return}
+const slot=SLOTS.find(k=>!r[k]||r[k].bye);if(!slot){netLobby('الغرفة عامرة (4 لاعبين)');return}
+const count=t=>SLOTS.filter(k=>r[k]&&!r[k].bye&&r[k].team===t).length;
+NET=newNet(code,slot,r.seed,count(0)<=count(1)?0:1);const me=netState();await dbReq('PUT',roomUrl(code,'/'+slot),me);NET.room={...r,[slot]:me};netWait();netListen()}
+function present(k){const p=NET.room[k];return p&&!p.bye}
+function netWait(){NET.timer=setInterval(netLoop,100);netRoomView()}
+function netRoomView(){if(!NET||NET.started)return;const list=t=>SLOTS.filter(k=>present(k)&&NET.room[k].team===t).map(k=>`<div>${k===NET.me?'⭐ أنت':'لاعب '+k[1]}</div>`).join('')||'<div>—</div>';
+const a=SLOTS.filter(k=>present(k)&&NET.room[k].team===0).length,b=SLOTS.filter(k=>present(k)&&NET.room[k].team===1).length,host=NET.me==='p1';
+const html=`<h1>${NET.code}</h1><p>أعطي الكود لصحابك</p><div style="display:flex;gap:24px;justify-content:center;font-weight:800"><div style="color:#6fb4ff">الفريق الأزرق${list(0)}</div><div style="color:#ff8a70">الفريق الأحمر${list(1)}</div></div>
+<p><button id="tm" class="shopbtn">بدّل الفريق</button> ${host?`<button id="go" class="shopbtn primary" ${a&&b?'':'disabled'}>ابدأ ${a} ضد ${b}</button>`:''}</p><p>${host?(a&&b?'':'لازم لاعب على الأقل في كل فريق'):'استنى صاحب الغرفة يبدا...'}</p><button id="bk" class="shopbtn">خروج</button>`;
+if(html===NET.view)return;NET.view=html;showPanel(html);
+document.getElementById('tm').onclick=()=>{NET.team^=1;NET.room[NET.me]=netState();netSend(true);netRoomView()};
+if(host)document.getElementById('go').onclick=()=>{NET.room.go=1;dbReq('PUT',roomUrl(NET.code,'/go'),1).catch(netFail);netStart()};
+document.getElementById('bk').onclick=()=>{if(NET.me==='p1'){netStop(true);netLobby()}else netLeave()}}
 function netListen(){const es=new EventSource(roomUrl(NET.code));NET.es=es;
 const on=patch=>ev=>{if(!NET||NET.es!==es)return;const m=JSON.parse(ev.data);if(!m)return;const keys=m.path.split('/').filter(Boolean);
 if(!keys.length){if(patch)Object.assign(NET.room,m.data);else NET.room=m.data||{}}else{let o=NET.room;for(const k of keys.slice(0,-1))o=o[k]||(o[k]={});const k=keys[keys.length-1];if(patch)o[k]=Object.assign(o[k]||{},m.data);else o[k]=m.data}
 netRecv()};
 es.addEventListener('put',on(false));es.addEventListener('patch',on(true))}
-function netState(){return {id:NET.id,x:+px.toFixed(2),y:+py.toFixed(2),a:+angle.toFixed(2),s:stance,m:Math.hypot(moveX,moveY)>.2?1:0,sh:NET.shots,hp:Math.ceil(hp),h:hidden?1:0,dm:NET.dm,dd:NET.dd,inv:performance.now()<NET.inv?1:0,n:++NET.n}}
-function netSend(force){if(!NET||!NET.started||(NET.busy&&!force))return;const n=NET;n.busy=true;dbReq('PUT',roomUrl(n.code,'/'+n.me),netState()).catch(()=>{}).finally(()=>n.busy=false)}
+function netState(){return {id:NET.id,team:NET.team,x:+px.toFixed(2),y:+py.toFixed(2),a:+angle.toFixed(2),s:stance,m:Math.hypot(moveX,moveY)>.2?1:0,sh:NET.shots,hp:Math.ceil(hp),h:hidden?1:0,dm:NET.dm,dd:NET.dd,by:NET.by,inv:performance.now()<NET.inv?1:0,n:++NET.n}}
+function netSend(force){if(!NET||(NET.busy&&!force))return;const n=NET;n.busy=true;n.sent=performance.now();dbReq('PUT',roomUrl(n.code,'/'+n.me),netState()).catch(()=>{}).finally(()=>n.busy=false)}
 function mapSeeded(seed,fn){const real=Math.random;let s=seed>>>0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^(s>>>15),1|s);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296};try{fn()}finally{Math.random=real}}
 function netHud(on){for(const id of ['stage','score','left'])document.getElementById(id).parentElement.style.display=on?'none':'';document.getElementById('vs').style.display=on?'flex':'none';document.getElementById('hint').style.display=on?'none':''}
-function netScore(){document.getElementById('vsT').textContent=`أنت ${NET.kills} — ${NET.dd} الخصم  |  غرفة ${NET.code}`}
-function netStart(){const host=NET.me==='p1';nades=2;kills=0;gun=0;owned=GUNS.map((g,i)=>i);magLvl=0;relLvl=0;boots=0;allyCount=0;hp=maxHp=100;armor=0;weaponPower=1;score=0;
-mapSeeded(NET.seed,()=>startStage(1));
-if(!host){const p=nearestOpen(23.5,19.5);px=p.x;py=p.y;angle=Math.PI+.4}
-const q=nearestOpen(host?23.5:2.5,host?19.5:2.5);
-enemies=[{remote:true,x:q.x,y:q.y,tx:q.x,ty:q.y,ta:0,face:0,h:100,maxH:100,boss:false,phase:3,path:[],pathAt:0,muzzle:0,flinch:0,dead:0,moving:false,shownUntil:0}];
-NET.started=true;NET.seen=performance.now();NET.inv=performance.now()+2500;netHud(true);netScore();updateHud();
-document.getElementById('overlay').style.display='none';applyCfg();resume();feed('الماتش بدا! بدّل السلاح بزر «سلاح»');
-NET.timer=setInterval(netLoop,100);netSend(true)}
-function netRecv(){if(!NET)return;const o=NET.room[NET.other];
-if(!NET.started){if(o&&!o.bye)netStart();else return}
-if(!o){if(NET.oid)netEnd('الخصم خرج من الماتش');return}
-if(o.bye){netEnd('الخصم خرج من الماتش');return}
-const e=enemies[0],now=performance.now();
-if(o.id!==NET.oid){NET.oid=o.id;NET.seenDm=o.dm||0;NET.seenSh=o.sh||0;NET.base=o.dd||0;e.x=o.x;e.y=o.y}
-if(o.n!==e.n){e.n=o.n;NET.seen=now}
-e.tx=o.x;e.ty=o.y;e.ta=o.a;e.moving=!!o.m;e.inv=!!o.inv;
-const dead=o.hp<=0||o.h;if(dead){e.h=0;if(o.h)e.dead=5}else{if(e.h<=0){e.dead=0;e.x=o.x;e.y=o.y}e.h=o.hp}
-if(o.sh>NET.seenSh){NET.seenSh=o.sh;e.muzzle=.12;e.shownUntil=now+1500;noiseBurst(.12,Math.max(.03,.2-Math.hypot(e.x-px,e.y-py)*.015),1500)}
-const d=(o.dm||0)-NET.seenDm;NET.seenDm=o.dm||0;
-if(d>0&&hp>0&&now>NET.inv){const ab=Math.min(armor,d);armor-=ab;hp=Math.max(0,hp-(d-ab));hurt=.8;shake=.7;if(CFG.vib&&navigator.vibrate)navigator.vibrate(60);const raw=Math.atan2(o.y-py,o.x-px)-angle;hurtDir=Math.atan2(Math.sin(raw),Math.cos(raw));updateHud()}
-const k=(o.dd||0)-NET.base;if(k>NET.kills){NET.kills=k;kills=k;feed('💀 قتلت الخصم!');netScore()}
-netCheck()}
-function netLoop(){if(!NET||!NET.started)return;
+function netTotals(){const t=[0,0];t[NET.team^1]+=NET.dd;for(const p of Object.values(NET.peers))t[p.team^1]+=p.dd;return t}
+function netScore(){const t=netTotals();document.getElementById('vsT').textContent=`فريقك ${t[NET.team]} — ${t[NET.team^1]} الخصم | ${NET.size[NET.team]} ضد ${NET.size[NET.team^1]}`}
+function spawnAt(team,i){return nearestOpen(team?23.5-i:2.5+i,team?19.5:2.5)}
+function netStart(){if(!NET||NET.started)return;const players=SLOTS.filter(present);nades=2;kills=0;gun=0;owned=GUNS.map((g,i)=>i);magLvl=0;relLvl=0;boots=0;allyCount=0;hp=maxHp=100;armor=0;weaponPower=1;score=0;
+mapSeeded(NET.seed,()=>startStage(1));enemies=[];NET.mates=[];NET.size=[0,0];
+for(const k of players){const team=k===NET.me?NET.team:NET.room[k].team,i=NET.size[team]++,p=spawnAt(team,i);
+if(k===NET.me){px=p.x;py=p.y;angle=team?Math.PI+.4:.4;continue}
+const o=NET.room[k],body={remote:true,slot:k,mate:team===NET.team,x:p.x,y:p.y,tx:p.x,ty:p.y,ta:0,face:0,h:100,maxH:100,boss:false,phase:+k[1],path:[],pathAt:0,muzzle:0,flinch:0,dead:0,moving:false,shownUntil:0};
+(body.mate?NET.mates:enemies).push(body);NET.peers[k]={team,body,id:o.id,n:o.n,sh:o.sh||0,seenDm:(o.dm||{})[NET.me]||0,dd:0,seen:performance.now(),gone:false}}
+NET.win=players.length>2?10:5;NET.started=true;NET.inv=performance.now()+2500;netHud(true);netScore();updateHud();
+document.getElementById('overlay').style.display='none';applyCfg();resume();feed('الماتش بدا! أول فريق يوصل '+NET.win+' يربح');netSend(true)}
+function netGone(p){if(p.gone)return;p.gone=true;p.body.h=0;p.body.dead=5;feed('لاعب خرج من الماتش');const left=Object.values(NET.peers).some(q=>!q.gone&&q.team!==NET.team);if(!left)netEnd('الخصم خرج من الماتش')}
+function netRecv(){if(!NET)return;
+if(!NET.started){if(!NET.room.seed){netStop();netLobby('الغرفة تسكرت');return}if(NET.room[NET.me]&&NET.room[NET.me].id!==NET.id){netStop();netLobby('واحد سبقك للبلاصة، عاود ادخل');return}if(NET.room.go&&NET.room[NET.me])netStart();else netRoomView();return}
+for(const k in NET.peers){if(!NET||!NET.started)return;const p=NET.peers[k],o=NET.room[k],e=p.body,now=performance.now();if(p.gone)continue;
+if(!o||o.bye||o.id!==p.id){netGone(p);continue}
+if(o.n===p.n)continue;p.n=o.n;p.seen=now;e.tx=o.x;e.ty=o.y;e.ta=o.a;e.moving=!!o.m;e.inv=!!o.inv;
+if(o.hp<=0||o.h){e.h=0;if(o.h)e.dead=5}else{if(e.h<=0){e.dead=0;e.x=o.x;e.y=o.y}e.h=o.hp}
+if(o.sh>p.sh){p.sh=o.sh;e.muzzle=.12;if(!e.mate)e.shownUntil=now+1500;noiseBurst(.12,Math.max(.03,.2-Math.hypot(e.x-px,e.y-py)*.015),1500)}
+const total=(o.dm||{})[NET.me]||0,d=total-p.seenDm;p.seenDm=total;
+if(d>0&&hp>0&&now>NET.inv){const ab=Math.min(armor,d);armor-=ab;hp=Math.max(0,hp-(d-ab));NET.by=k;hurt=.8;shake=.7;if(CFG.vib&&navigator.vibrate)navigator.vibrate(60);const raw=Math.atan2(o.y-py,o.x-px)-angle;hurtDir=Math.atan2(Math.sin(raw),Math.cos(raw));updateHud()}
+if((o.dd||0)>p.dd){p.dd=o.dd;if(o.by===NET.me){kills++;feed('💀 قتلت لاعب!')}netScore();netCheck()}}}
+function netLoop(){if(!NET)return;const now=performance.now();
+if(!NET.started){if(now-(NET.sent||0)>1500)netSend();return}
 if(hp<=0){NET.dd++;netScore();if(netCheck())return;netRespawn()}
-if(performance.now()-NET.seen>(NET.oid?12000:20000)){netEnd('تقطع الاتصال مع الخصم');return}
+for(const p of Object.values(NET.peers)){if(!NET)return;if(now-p.seen>12000)netGone(p)}
 netSend()}
-function netRespawn(){const e=enemies[0],cells=[...reach].map(k=>k.split(',').map(Number)).filter(([x,y])=>Math.hypot(x+.5-e.x,y+.5-e.y)>10);const all=cells.length?cells:[[2,2]],[x,y]=all[Math.floor(Math.random()*all.length)];
+function netRespawn(){const foes=enemies.filter(e=>e.h>0),cells=[...reach].map(k=>k.split(',').map(Number)).filter(([x,y])=>foes.every(e=>Math.hypot(x+.5-e.x,y+.5-e.y)>8));const all=cells.length?cells:[[2,2]],[x,y]=all[Math.floor(Math.random()*all.length)];
 px=x+.5;py=y+.5;hp=100;armor=0;nades=2;ammos=GUNS.map(g=>g.mag);ammo=magSize();reloadT=0;setStance(0);setHidden(false);setZoom(false);NET.inv=performance.now()+2500;updateNade();updateAmmo();updateHud();feed('💥 طحت! رجعت في بلاصة أخرى')}
-function netCheck(){if(NET.kills>=WIN){netEnd('🏆 ربحت!');return true}if(NET.dd>=WIN){netEnd('خسرت الماتش');return true}return false}
-function netEnd(title){if(!NET)return;const s=`أنت ${NET.kills} — ${NET.dd} الخصم`,n=NET;netSend(true);netStop();if(n.me==='p1')setTimeout(()=>dbReq('DELETE',roomUrl(n.code)).catch(()=>{}),5000);
+function netCheck(){const t=netTotals();if(t[NET.team]>=NET.win){netEnd('🏆 ربحتو!');return true}if(t[NET.team^1]>=NET.win){netEnd('خسرتو الماتش');return true}return false}
+function netEnd(title){if(!NET)return;const t=netTotals(),s=`فريقك ${t[NET.team]} — ${t[NET.team^1]} الخصم`,n=NET;netSend(true);netStop();if(n.me==='p1')setTimeout(()=>dbReq('DELETE',roomUrl(n.code)).catch(()=>{}),5000);
 showPanel(`<h1>${title}</h1><p>${s}</p><p><button id="again" class="shopbtn primary">ماتش جديد</button></p><button id="bk" class="shopbtn">القائمة</button>`);
 document.getElementById('again').onclick=()=>netLobby();document.getElementById('bk').onclick=()=>location.reload()}
 function netStop(remove){const n=NET;NET=null;playing=false;firing=false;stop();document.getElementById('set').style.display='none';netHud(false);if(!n)return;clearInterval(n.timer);if(n.es)n.es.close();if(remove)dbReq('DELETE',roomUrl(n.code)).catch(()=>{})}
-function netLeave(){if(!NET)return;const n=NET;if(n.started)dbReq('PUT',roomUrl(n.code,'/'+n.me),{...netState(),bye:1}).catch(()=>{});netStop();netLobby()}
-addEventListener('pagehide',()=>{if(NET&&NET.started)dbReq('PUT',roomUrl(NET.code,'/'+NET.me),{...netState(),bye:1}).catch(()=>{})});
+function netLeave(){if(!NET)return;const n=NET;dbReq('PUT',roomUrl(n.code,'/'+n.me),{...netState(),bye:1}).catch(()=>{});netStop();netLobby()}
+addEventListener('pagehide',()=>{if(NET)dbReq('PUT',roomUrl(NET.code,'/'+NET.me),{...netState(),bye:1}).catch(()=>{})});
 function netDmg(d){return Math.min(d>=15?100:60,Math.round(d*8))}
-function netHit(e,d){if(e.h<=0)return;if(e.inv){feed('الخصم محمي لثواني');return}const v=netDmg(d);NET.dm+=v;e.flinch=.12;e.shownUntil=performance.now()+1500;e.h=Math.max(1,e.h-v)}
+function netHit(e,d){if(e.h<=0)return;if(e.inv){feed('الخصم محمي لثواني');return}const v=netDmg(d);NET.dm[e.slot]=(NET.dm[e.slot]||0)+v;e.flinch=.12;e.shownUntil=performance.now()+1500;e.h=Math.max(1,e.h-v)}
 function netSmooth(e,dt){const k=Math.min(1,dt*12);if(Math.hypot(e.tx-e.x,e.ty-e.y)>3){e.x=e.tx;e.y=e.ty}else{e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}const d=Math.atan2(Math.sin(e.ta-e.face),Math.cos(e.ta-e.face));e.face+=d*k;if(e.h<=0)e.dead+=dt}
 document.getElementById('online').onclick=()=>{initAudio();netLobby()};
 document.getElementById('vsX').onclick=netLeave;
