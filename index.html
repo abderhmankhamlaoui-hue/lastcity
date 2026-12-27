@@ -47,6 +47,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#101817;color:#fff;f
 #set h3{margin:10px 0 4px;color:#9bc5c7;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0;font-size:12px}
 .opt{background:#22393a;border:1px solid #567;color:#fff;border-radius:8px;padding:7px 10px;margin:0 2px;font-size:12px}.opt.on{background:#d99a2b;color:#000;font-weight:800}
 #done,#skip{position:fixed;display:none;z-index:9}#done{top:45%;left:50%;transform:translateX(-50%)}#skip{bottom:12%;left:12px}
+#keys{display:none}body.pc #stick,body.pc #looktip,body.pc #controls>button:not(#gear){display:none!important}
+body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -57,11 +59,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#101817;color:#fff;f
 <div id="mapkey"><span class="dot" style="background:#ff5548"></span>عدو <span class="dot" style="background:#42d9ff"></span>أنت</div>
 <div id="hint">النقاط الحمراء المرقّمة = الأعداء المتبقّون</div>
 <div id="cross">+</div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><button id="jump">قفز</button><button id="fire">إطلاق</button><button id="reload">تعمير</button><button id="fire2">إطلاق</button><button id="walk" class="sb">بالعقل</button><button id="hide" class="sb">تخبّى</button><button id="zoom" class="sb">زوم</button><button id="crouch" class="sb">قعاد</button><button id="prone" class="sb">تسطّح</button><button id="swap" class="sb">سلاح</button><button id="nade" class="sb">قنبلة 2</button><div id="feed"></div><button id="view" class="sb">منظور 1</button><button id="gear">⚙</button><div id="ammo">30 / 30</div><div id="looktip">اسحب إصبعك على يمين الشاشة لتغيير اتجاه النظر</div></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><button id="jump">قفز</button><button id="fire">إطلاق</button><button id="reload">تعمير</button><button id="fire2">إطلاق</button><button id="walk" class="sb">بالعقل</button><button id="hide" class="sb">تخبّى</button><button id="zoom" class="sb">زوم</button><button id="crouch" class="sb">قعاد</button><button id="prone" class="sb">تسطّح</button><button id="swap" class="sb">سلاح</button><button id="nade" class="sb">قنبلة 2</button><div id="feed"></div><div id="keys" dir="rtl">ZQSD / WASD تمشي · السوري: تيري وزوم · Space قفز · R تعمير · E سلاح · G قنبلة · C قعاد · X تسطّح · Shift بالعقل · F تخبّى · V منظور · Esc إعدادات</div><button id="view" class="sb">منظور 1</button><button id="gear">⚙</button><div id="ammo">30 / 30</div><div id="looktip">اسحب إصبعك على يمين الشاشة لتغيير اتجاه النظر</div></div>
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 1.9 — حملة المراحل</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.0 — حملة المراحل</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين 1 ضد 1</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -511,7 +513,7 @@ stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e
 stick.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};
 function stop(){sid=null;moveX=moveY=0;nub.style.left='35px';nub.style.top='35px'}
 stick.onpointerup=stop;stick.onpointercancel=stop;
-canvas.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;canvas.setPointerCapture(lookId)}});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&e.clientX>innerWidth*.38){lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;canvas.setPointerCapture(lookId)}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId===lookId){angle+=(e.clientX-lookX)*.008*CFG.sens/zm;lookX=e.clientX;if(lock)liftAim(e.clientY-lookY);else pitch=Math.max(-innerHeight*.45,Math.min(innerHeight*.45,pitch-(e.clientY-lookY)*.8*CFG.sens*(CFG.invert?-1:1)/zm));lookY=e.clientY;angle=Math.atan2(Math.sin(angle),Math.cos(angle))}});
 function endLook(e){if(e.pointerId===lookId)lookId=null}
 canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
@@ -632,6 +634,33 @@ function netHit(e,d){if(e.h<=0)return;if(e.inv){feed('الخصم محمي لثو
 function netSmooth(e,dt){const k=Math.min(1,dt*12);if(Math.hypot(e.tx-e.x,e.ty-e.y)>3){e.x=e.tx;e.y=e.ty}else{e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}const d=Math.atan2(Math.sin(e.ta-e.face),Math.cos(e.ta-e.face));e.face+=d*k;if(e.h<=0)e.dead+=dt}
 document.getElementById('online').onclick=()=>{initAudio();netLobby()};
 document.getElementById('vsX').onclick=netLeave;
+// ===== PC controls: keyboard + mouse (touch stays as it is) =====
+const keys=new Set();
+const setPC=v=>{document.body.classList.toggle('pc',v)};
+setPC(matchMedia('(hover:hover) and (pointer:fine)').matches);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setPC(false)},true);
+function keyMove(){const k=(...c)=>c.some(x=>keys.has(x))?1:0;let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown');const l=Math.hypot(x,y)||1;moveX=x/l;moveY=y/l}
+const press=id=>document.getElementById(id).onpointerdown();
+function startFire(){firing=true;if(shotCd<=0&&reloadT<=0&&equip<.2)shoot()}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const c=e.code;
+if(c==='Escape'||c==='KeyP'){if(document.getElementById('set').style.display==='flex')closeSettings();else if(playing)openSettings();return}
+if(!playing)return;setPC(true);if(c.startsWith('Arrow')||c==='Space')e.preventDefault();
+keys.add(c);keyMove();if(e.repeat)return;
+if(c==='Space')press('jump');else if(c==='KeyR')reload();else if(c==='KeyG')throwNade();else if(c==='KeyE')swapGun();else if(c==='KeyC')press('crouch');else if(c==='KeyX')press('prone');
+else if(c==='ShiftLeft'||c==='ShiftRight')setSlow(true);else if(c==='KeyF'){if(hidden||nearLocker())press('hide')}else if(c==='KeyV')press('view')});
+addEventListener('keyup',e=>{if(!keys.delete(e.code))return;keyMove();if(e.code.startsWith('Shift'))setSlow(false)});
+addEventListener('blur',()=>{if(keys.size){keys.clear();keyMove();setSlow(false)}firing=false});
+canvas.addEventListener('mousedown',e=>{if(!playing||!document.body.classList.contains('pc'))return;e.preventDefault();
+if(!document.pointerLockElement&&canvas.requestPointerLock){try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
+if(e.button===0)startFire();else if(e.button===2)setZoom(!zoomOn)});
+addEventListener('mouseup',e=>{if(e.button===0&&document.body.classList.contains('pc'))firing=false});
+addEventListener('mousemove',e=>{if(!playing||!document.body.classList.contains('pc'))return;if(document.pointerLockElement!==canvas&&!(e.buttons&&e.target===canvas))return;
+const dx=e.movementX,dy=e.movementY;angle+=dx*.0028*CFG.sens/zm;angle=Math.atan2(Math.sin(angle),Math.cos(angle));if(Math.abs(dx)>30){lock=null;lift=0}
+if(lock)liftAim(dy);else pitch=Math.max(-innerHeight*.45,Math.min(innerHeight*.45,pitch-dy*.7*CFG.sens*(CFG.invert?-1:1)/zm))});
+addEventListener('wheel',()=>{if(playing&&performance.now()-(window.lastWheel||0)>250){window.lastWheel=performance.now();swapGun()}},{passive:true});
+// Esc releases the mouse: open the settings (pause). Free the mouse whenever a menu is shown.
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){firing=false;keys.clear();keyMove();if(playing&&document.hasFocus())openSettings()}});
+setInterval(()=>{if(!playing&&document.pointerLockElement)document.exitPointerLock()},150);
 setupSettings();makeMap();applyCfg();
 </script>
 </body>
