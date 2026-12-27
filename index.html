@@ -63,7 +63,7 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsB" style="background:#29484a;color:#fff;border:0;border-radius:8px;padding:3px 8px">📊 💬</button><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="board" style="display:none;position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:8px;text-align:center;z-index:4;white-space:nowrap"></div><div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.2 — خرائط وأسلحة جديدة</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.3 — إصلاح القفز</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -135,6 +135,10 @@ addEventListener('resize',resize);
 function wall(x,y){let a=Math.floor(x),b=Math.floor(y);return !map[b]||a<0||a>=map[b].length||map[b][a]==='1'||map[b][a]==='2'||map[b][a]==='5'}
 function blocked(x,y,r=.22){return solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r)||wall(x-r,y-r)||wall(x+r,y-r)||wall(x-r,y+r)||wall(x+r,y+r)}
 
+// اللاعب يقدر ينقز فوق الصناديق ويوقف عليها
+const corners=(x,y,r)=>[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]];
+function onCrate(x,y){return corners(x,y,.2).some(([a,b])=>(map[Math.floor(b)]||'')[Math.floor(a)]==='C')}
+function blockedP(x,y){return corners(x,y,.2).some(([a,b])=>{const c=(map[Math.floor(b)]||'')[Math.floor(a)];return wall(a,b)||c==='L'||(c==='C'&&jumpHeight<.38)})}
 function findPath(sx,sy,tx,ty){const st={x:Math.floor(sx),y:Math.floor(sy)},goal={x:Math.floor(tx),y:Math.floor(ty)};
 const key=(x,y)=>x+','+y,queue=[st],prev=new Map([[key(st.x,st.y),null]]);let head=0,found=false;
 while(head<queue.length&&head<600){const p=queue[head++];if(p.x===goal.x&&p.y===goal.y){found=true;break}
@@ -217,10 +221,10 @@ ctx.fillStyle=shade(b.col,k);ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],
 if(!opt.ally&&!opt.me&&e.h>0&&e.h<e.maxH){const [hx,hy,z]=proj(e.x,e.y,1*sc),w=.3*H*zm/z;box('#300',hx-w/2,hy,w,4*dpr);box('#ff382e',hx-w/2,hy,w*e.h/e.maxH,4*dpr)}}
 
 // ===== camera (first / third person) =====
-function camera(){if(!tpp||ads>.05)return {x:px,y:py,e:eye,off:0};
+function camera(){if(!tpp||ads>.05)return {x:px,y:py,e:eye+jumpHeight,off:0};
 const free=(x,y)=>!wall(x,y)&&!solid(x,y);let x=px,y=py;
 for(const [a,len] of [[angle+Math.PI/2,.46],[angle+Math.PI,1.9]]){for(let s=0;s<len;s+=.05){const nx=x+Math.cos(a)*.05,ny=y+Math.sin(a)*.05;if(!free(nx+Math.cos(a)*.12,ny+Math.sin(a)*.12))break;x=nx;y=ny}}
-return {x,y,e:eye+.5,off:-H*.13}}
+return {x,y,e:eye+jumpHeight+.5,off:-H*.13}}
 
 // ===== settings =====
 const CFG={lock:true,q:2,fps:60,bright:1,vol:1,sfx:1,music:0,sens:1,invert:false,diff:1,assist:false,vib:true,size:1,alpha:1,tpp:false,pos:{}};
@@ -252,7 +256,7 @@ if(!lock){let bd=.2;for(const e of enemies)if(ok(e)&&off(e)<bd){bd=off(e);lock=e
 cross.style.color=lock?'#ff3b30':'';if(!lock)return;
 const a=Math.atan2(lock.y-c.y,lock.x-c.x)-angle,da=Math.atan2(Math.sin(a),Math.cos(a)),k=Math.min(1,dt*18);angle+=da*k;
 const z=Math.max(.3,Math.hypot(lock.x-c.x,lock.y-c.y)),h=(.55+lift)*(lock.boss?1.15:1),horizon=H*.48-(c.e-h)*H*1.05*zm/z;
-const want=(horizon-H*.48-jumpHeight-c.off)/(dpr*zm);pitch+=(Math.max(-innerHeight*.45,Math.min(innerHeight*.45,want))-pitch)*k}
+const want=(horizon-H*.48-c.off)/(dpr*zm);pitch+=(Math.max(-innerHeight*.45,Math.min(innerHeight*.45,want))-pitch)*k}
 function liftAim(dy){lift=Math.max(0,Math.min(.25,lift-dy*.006*CFG.sens))}
 function dragFire(btn){let id=null,x=0,y=0;btn.addEventListener('pointerdown',e=>{id=e.pointerId;x=e.clientX;y=e.clientY});
 btn.addEventListener('pointermove',e=>{if(editing||!playing||e.pointerId!==id)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
@@ -422,7 +426,7 @@ if(flash>0){const g=ctx.createRadialGradient(W*.56,H*.72,0,W*.56,H*.72,H*.8);g.a
 for(const q of boom){ctx.fillStyle=`rgba(255,130,40,${q.t*.5})`;ctx.fillRect(0,0,W,H)}
 ctx.globalCompositeOperation='source-over';
 const v=ctx.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
-function draw(){const cm=intro?{x:px,y:py,e:eye,off:0}:camera(),me={x:px,y:py,e:eye};px=cm.x;py=cm.y;eye=cm.e;let horizon=H*.48+jumpHeight+pitch*dpr*zm+cm.off;ctx.save();
+function draw(){const cm=intro?{x:px,y:py,e:eye,off:0}:camera(),me={x:px,y:py,e:eye};px=cm.x;py=cm.y;eye=cm.e;let horizon=H*.48+pitch*dpr*zm+cm.off;ctx.save();
 if(shake>0)ctx.translate((Math.random()-.5)*shake*14*dpr,(Math.random()-.5)*shake*14*dpr);
 let sky=ctx.createLinearGradient(0,0,0,horizon);[0,.5,.85,1].forEach((p,i)=>sky.addColorStop(p,TH.sky[i]));ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,horizon+20);
 if(TH.fx==='rain'){ctx.fillStyle='#fff';for(let i=0;i<70;i++){const x=(((i*193.7-angle*W*.6)%(W*2.4))+W*2.4)%(W*2.4);ctx.fillRect(x,(i*97.3)%Math.max(1,horizon*.8),dpr*1.5,dpr*1.5)}}
@@ -437,8 +441,8 @@ const fog=Math.min(.75,d*.055+(h.side?.18:0));ctx.fillStyle=`rgba(${TH.fog},${fo
 const FY=H*1.05*zm,proj=(x,y,h)=>{const dx=x-px,dy=y-py,a=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle)),z=Math.max(.12,Math.hypot(dx,dy)*Math.cos(a));return [(.5+a/fov)*W,horizon+(eye-h)*FY/z,z,a]};
 const items=[];
 const add=(x,y,half,draw)=>{const [sx,,d,a]=proj(x,y,0);if(Math.abs(a)>fov*.5+Math.atan(half/Math.max(.3,d)))return;items.push({d,draw:()=>{const w=half/d*W/fov*1.4;ctx.save();ctx.beginPath();let any=false;for(let i=Math.max(0,Math.floor((sx-w)/CW));i<Math.min(rays,(sx+w)/CW);i++)if(zbuf[i]>d-half){ctx.rect(i*CW,0,CW,H);any=true}if(any){ctx.clip();draw(sx,d)}ctx.restore()}})};
-for(const e of (intro?intro.squad:[...enemies.filter(e=>e.h>0||e.dead<1),...allies,...(NET?NET.mates.filter(e=>e.h>0||e.dead<1):[])]))add(e.x,e.y,.45,()=>soldier(e,proj,{ally:allies.includes(e)||e.mate}));
-if(cm.off&&!intro)add(me.x,me.y,.4,()=>soldier({x:me.x,y:me.y,face:angle,phase:0,h:1,maxH:1,moving:Math.hypot(moveX,moveY)>.2,muzzle:flash,flinch:0,dead:0},proj,{me:true,ally:false,low:stance*.3}));
+for(const e of (intro?intro.squad:[...enemies.filter(e=>e.h>0||e.dead<1),...allies,...(NET?NET.mates.filter(e=>e.h>0||e.dead<1):[])]))add(e.x,e.y,.45,()=>soldier(e,e.z?(x,y,h)=>proj(x,y,h+e.z):proj,{ally:allies.includes(e)||e.mate}));
+if(cm.off&&!intro)add(me.x,me.y,.4,()=>soldier({x:me.x,y:me.y,face:angle,phase:0,h:1,maxH:1,moving:Math.hypot(moveX,moveY)>.2,muzzle:flash,flinch:0,dead:0},(x,y,h)=>proj(x,y,h+jumpHeight),{me:true,ally:false,low:stance*.3}));
 for(const o of loot)add(o.x,o.y,.2,()=>draw3D(o.x,o.y,.09,.1,false,proj,[LOOT[o.t][0],LOOT[o.t][0],'#ffffff']));
 for(const p of props){const L=p.kind==='L',r=L?.34:.42,top=L?.82:.4;add(p.x,p.y,r*1.4,()=>draw3D(p.x,p.y,r,top,L,proj))}
 for(const z of zones)add(z.x,z.y,.3,(sx,d)=>{const c=z.left>0?'#38e07b':'#777';ctx.globalAlpha=.18;box(c,sx-.18*W/fov/d,horizon+(eye-.9)*FY/d,.36*W/fov/d,.9*FY/d);ctx.globalAlpha=1;draw3D(z.x,z.y,.18,.2,false,proj,['#eee','#ccc','#fff']);const k=.1*FY/d,my=horizon+(eye-.38)*FY/d;box(c,sx-k*.25,my-k,k*.5,k*2);box(c,sx-k,my-k*.25,k*2,k*.5)});
@@ -478,10 +482,10 @@ shells.push({x:W*.5+Math.min(H,W*.55)*.34,y:H-Math.min(H,W*.55)*.2,vx:(150+Math.
 for(const e of enemies)if(Math.hypot(e.x-px,e.y-py)<7){e.alert=1;e.lx=px;e.ly=py}
 // the bullet follows the crosshair (seen from the camera); damage depends on the part it hits
 const cm=camera(),mx0=px,my0=py;px=cm.x;py=cm.y;
-const wallD=cast(angle),fov=Math.PI/2.75/zm,horizon=H*.48+jumpHeight+pitch*dpr*zm+cm.off,wide=(gun===2?2.2:1)*(CFG.assist?1.8:1);
+const wallD=cast(angle),fov=Math.PI/2.75/zm,horizon=H*.48+pitch*dpr*zm+cm.off,wide=(gun===2?2.2:1)*(CFG.assist?1.8:1);
 let best=null,bd=99,part=null;for(const e of enemies){if(e.h<=0)continue;const d=Math.hypot(e.x-px,e.y-py),raw=Math.atan2(e.y-py,e.x-px)-angle,a=Math.atan2(Math.sin(raw),Math.cos(raw));
 if(Math.abs(a)>1||d>=bd||d>wallD+.1||(stance>0&&covered(e.x,e.y)))continue;
-const z=Math.max(.25,d*Math.cos(a)),k=e.boss?1.15:1,h=(cm.e-(H*.48-horizon)*z/(H*1.05*zm))/k,min=Math.atan(5*dpr*fov/W),ok=r=>Math.abs(a)<Math.max(min,Math.atan(r*k*wide/d));
+const z=Math.max(.25,d*Math.cos(a)),k=e.boss?1.15:1,h=(cm.e-(H*.48-horizon)*z/(H*1.05*zm)-(e.z||0))/k,min=Math.atan(5*dpr*fov/W),ok=r=>Math.abs(a)<Math.max(min,Math.atan(r*k*wide/d));
 const p=h>.69&&h<.91&&ok(.09)?'head':h>.4&&h<=.69&&ok(.19)?'body':h>0&&h<=.4&&ok(.14)?'legs':null;
 if(p){best=e;bd=d;part=p}}
 tracers.push({life:.07});
@@ -525,9 +529,10 @@ document.getElementById('hide').style.display=hidden||nearLocker()?'block':'none
 for(const z of zones){if(z.left>0&&hp<maxHp&&Math.hypot(px-z.x,py-z.y)<.9){const g=Math.min(maxHp-hp,z.left,40*dt);hp+=g;z.left-=g;if(z.left<.01)z.left=0;document.getElementById('hint').textContent='راك تعمّر في دمك...'}}
 if(NET)for(const m of NET.mates){m.muzzle=Math.max(0,m.muzzle-dt);netSmooth(m,dt)}
 updateAllies(dt);updateExtras(dt);takeLoot();
-if(!onGround){jumpVelocity-=H*1.9*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;onGround=true;soundLand()}}
+const floorH=onCrate(px,py)?.4:0;if(onGround&&jumpHeight>floorH){onGround=false;jumpVelocity=0}
+if(!onGround){jumpVelocity-=9*dt;jumpHeight+=jumpVelocity*dt;if(jumpVelocity<=0&&jumpHeight<=floorH){jumpHeight=floorH;jumpVelocity=0;onGround=true;soundLand()}}
 let nx=px+(Math.cos(angle)*moveY-Math.sin(angle)*moveX)*dt*spd,ny=py+(Math.sin(angle)*moveY+Math.cos(angle)*moveX)*dt*spd;
-if(!blocked(nx,py,.20))px=nx;if(!blocked(px,ny,.20))py=ny;
+if(!blockedP(nx,py))px=nx;if(!blockedP(px,ny))py=ny;
 shotCd-=dt;equip=Math.max(0,equip-dt*2.2);recoil=Math.max(0,recoil-dt*9);flash=Math.max(0,flash-dt*14);hurt=Math.max(0,hurt-dt*1.6);shake=Math.max(0,shake-dt*3);hitMark=Math.max(0,hitMark-dt);
 walkPhase+=dt*9*Math.min(1,Math.hypot(moveX,moveY));
 aimLock(dt);
@@ -575,7 +580,7 @@ document.getElementById('zoom').onpointerdown=()=>{if(playing)setZoom(!zoomOn)};
 document.getElementById('crouch').onpointerdown=()=>{if(playing&&onGround)setStance(stance===1?0:1)};
 document.getElementById('prone').onpointerdown=()=>{if(playing&&onGround)setStance(stance===2?0:2)};
 addEventListener('contextmenu',e=>e.preventDefault());
-document.getElementById('jump').onpointerdown=()=>{if(playing&&onGround&&!hidden){if(stance){setStance(0);return}soundJump();onGround=false;jumpVelocity=H*.95}};
+document.getElementById('jump').onpointerdown=()=>{if(playing&&onGround&&!hidden){if(stance){setStance(0);return}soundJump();onGround=false;jumpVelocity=3}};
 
 function resume(){document.getElementById('overlay').style.display='none';stop();firing=false;playing=true;last=performance.now();requestAnimationFrame(tick)}
 function newGame(){nades=2;kills=0;gun=0;owned=[0];magLvl=0;relLvl=0;boots=0;allyCount=0;hp=maxHp=100;armor=0;weaponPower=1;score=0;startStage(1);resume()}
@@ -647,7 +652,7 @@ const on=patch=>ev=>{if(!NET||NET.es!==es)return;const m=JSON.parse(ev.data);if(
 if(!keys.length){if(patch)Object.assign(NET.room,m.data);else NET.room=m.data||{}}else{let o=NET.room;for(const k of keys.slice(0,-1))o=o[k]||(o[k]={});const k=keys[keys.length-1];if(patch)o[k]=Object.assign(o[k]||{},m.data);else o[k]=m.data}
 netRecv()};
 es.addEventListener('put',on(false));es.addEventListener('patch',on(true))}
-function netState(){return {id:NET.id,team:NET.team,x:+px.toFixed(2),y:+py.toFixed(2),a:+angle.toFixed(2),s:stance,m:Math.hypot(moveX,moveY)>.2?1:0,sh:NET.shots,hp:Math.ceil(hp),h:hidden?1:0,dm:NET.dm,dd:NET.dd,by:NET.by,nm:clean(CFG.name),k:kills,c:NET.chat,inv:performance.now()<NET.inv?1:0,n:++NET.n}}
+function netState(){return {id:NET.id,team:NET.team,x:+px.toFixed(2),y:+py.toFixed(2),a:+angle.toFixed(2),j:+jumpHeight.toFixed(2),s:stance,m:Math.hypot(moveX,moveY)>.2?1:0,sh:NET.shots,hp:Math.ceil(hp),h:hidden?1:0,dm:NET.dm,dd:NET.dd,by:NET.by,nm:clean(CFG.name),k:kills,c:NET.chat,inv:performance.now()<NET.inv?1:0,n:++NET.n}}
 function netSend(force){if(!NET||(NET.busy&&!force))return;const n=NET;n.busy=true;n.sent=performance.now();dbReq('PUT',roomUrl(n.code,'/'+n.me),netState()).catch(()=>{}).finally(()=>n.busy=false)}
 function mapSeeded(seed,fn){const real=Math.random;let s=seed>>>0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^(s>>>15),1|s);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296};try{fn()}finally{Math.random=real}}
 function netHud(on){for(const id of ['stage','score','left'])document.getElementById(id).parentElement.style.display=on?'none':'';document.getElementById('vs').style.display=on?'flex':'none';document.getElementById('hint').style.display=on?'none':''}
@@ -673,7 +678,7 @@ function netRecv(){if(!NET)return;
 if(!NET.started){if(!NET.room.seed){netStop();netLobby('الغرفة تسكرت');return}if(NET.room[NET.me]&&NET.room[NET.me].id!==NET.id){netStop();netLobby('واحد سبقك للبلاصة، عاود ادخل');return}if(NET.room.go&&NET.room[NET.me])netStart();else netRoomView();return}
 for(const k in NET.peers){if(!NET||!NET.started)return;const p=NET.peers[k],o=NET.room[k],e=p.body,now=performance.now();if(p.gone)continue;
 if(!o||o.bye||o.id!==p.id){netGone(p);continue}
-if(o.n===p.n)continue;p.n=o.n;p.seen=now;e.tx=o.x;e.ty=o.y;e.ta=o.a;e.moving=!!o.m;e.inv=!!o.inv;
+if(o.n===p.n)continue;p.n=o.n;p.seen=now;e.tx=o.x;e.ty=o.y;e.ta=o.a;e.z=+o.j||0;e.moving=!!o.m;e.inv=!!o.inv;
 if(o.hp<=0||o.h){e.h=0;if(o.h)e.dead=5}else{if(e.h<=0){e.dead=0;e.x=o.x;e.y=o.y}e.h=o.hp}
 p.kills=+o.k||0;if(o.c&&o.c.n>p.cn){p.cn=o.c.n;if(QUICK[o.c.i])feed(nameOf(k)+': '+QUICK[o.c.i]);soundClick()}
 if(o.sh>p.sh){p.sh=o.sh;e.muzzle=.12;if(!e.mate)e.shownUntil=now+1500;noiseBurst(.12,Math.max(.03,.2-Math.hypot(e.x-px,e.y-py)*.015),1500)}
