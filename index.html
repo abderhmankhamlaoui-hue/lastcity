@@ -64,7 +64,7 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsB" style="background:#29484a;color:#fff;border:0;border-radius:8px;padding:3px 8px">📊 💬</button><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="board" style="display:none;position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:8px;text-align:center;z-index:4;white-space:nowrap"></div><div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.6 — ملء الشاشة</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.8 — الهيد شوت بيدك</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -257,7 +257,7 @@ if(!lock){let bd=.2;for(const e of enemies)if(ok(e)&&off(e)<bd){bd=off(e);lock=e
 cross.style.color=lock?'#ff3b30':'';if(!lock)return;
 const a=Math.atan2(lock.y-c.y,lock.x-c.x)-angle,da=Math.atan2(Math.sin(a),Math.cos(a)),k=Math.min(1,dt*18);angle+=da*k;
 const z=Math.max(.3,Math.hypot(lock.x-c.x,lock.y-c.y)),h=(.55+lift)*(lock.boss?1.15:1),horizon=H*.48-(c.e-h)*H*1.05*zm/z;
-const want=(horizon-H*.48-c.off)/(dpr*zm);pitch+=(Math.max(-innerHeight*.45,Math.min(innerHeight*.45,want))-pitch)*k}
+const want=(horizon-H*.48-c.off)/(dpr*zm)-camK.v;pitch+=(Math.max(-innerHeight*.45,Math.min(innerHeight*.45,want))-pitch)*k}
 function liftAim(dy){lift=Math.max(0,Math.min(.25,lift-dy*.006*CFG.sens))}
 function dragFire(btn){let id=null,x=0,y=0;btn.addEventListener('pointerdown',e=>{id=e.pointerId;x=e.clientX;y=e.clientY});
 btn.addEventListener('pointermove',e=>{if(editing||!playing||e.pointerId!==id)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
