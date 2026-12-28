@@ -63,7 +63,7 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsB" style="background:#29484a;color:#fff;border:0;border-radius:8px;padding:3px 8px">📊 💬</button><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="board" style="display:none;position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:8px;text-align:center;z-index:4;white-space:nowrap"></div><div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.3 — إصلاح القفز</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.4 — أعداء أذكى وسلاح أثقل</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -303,7 +303,7 @@ function poly(c,p){ctx.fillStyle=c;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo
 function drawHands(){const u=Math.min(H,W*.55),moving=Math.hypot(moveX,moveY),
 bx=Math.sin(walkPhase)*u*.022*moving,by=Math.abs(Math.cos(walkPhase))*u*.02*moving+Math.sin(performance.now()/600)*u*.004;
 const rl=reloadT>0?Math.sin((1-reloadT/1.4)*Math.PI):0;
-const G=GUNS[gun];ctx.save();ctx.translate(W*.5+bx+recoil*u*.035,H+by+recoil*u*.06+equip*equip*u*.8+rl*u*.14+stance*u*.025);ctx.rotate(rl*.35+equip*.5-recoil*.045);
+const G=GUNS[gun];ctx.save();ctx.translate(W*.5+bx+recoil*u*.035+gunX.v*u+nearWall*u*.1,H+by+recoil*u*.06+equip*equip*u*.8+rl*u*.14+stance*u*.025+gunY.v*u+nearWall*u*.22);ctx.rotate(rl*.35+equip*.5-recoil*.045+gunX.v*.5-nearWall*.55);
 const P=(x,y)=>[x*u,y*u];
 if(flash>0){const mx=.09*u,my=-.335*u;ctx.globalAlpha=Math.min(1,flash);for(const [c,R] of [['#ff8a1e',.13],['#ffd34d',.085],['#fff8dc',.04]]){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<14;i++){const r=u*R*(i%2?.35:.7+Math.random()*.6),an=i*Math.PI/7;ctx.lineTo(mx+Math.cos(an)*r,my+Math.sin(an)*r)}ctx.fill()}ctx.globalAlpha=1}
 const L=G.len-1;poly('#1a2022',[P(.075-L*.2,-.335-L*.17),P(.11-L*.2,-.335-L*.17),P(.24,-.24),P(.17,-.22)]);
@@ -326,7 +326,7 @@ ctx.restore();
 for(const c of shells){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);box('#e0b04a',-u*.012,-u*.005,u*.024,u*.01);ctx.restore()}}
 
 function drawSight(k){const G=GUNS[gun],u=Math.min(H,W*.55),cx=W/2,cy=H*.48,moving=Math.hypot(moveX,moveY),m=(1-k)*(1-k);
-ctx.save();ctx.translate(Math.sin(walkPhase)*u*.006*moving,m*u*.6+recoil*u*.022+Math.abs(Math.cos(walkPhase))*u*.005*moving);
+ctx.save();ctx.translate(gunX.v*u*.25+Math.sin(walkPhase)*u*.006*moving,m*u*.6+gunY.v*u*.25+nearWall*u*.3+recoil*u*.022+Math.abs(Math.cos(walkPhase))*u*.005*moving);
 const P=(x,y)=>[cx+x*u,cy+y*u],R=u*.15;
 poly('#2d3a31',[P(-.5,.62),P(-.19,.3),P(-.08,.36),P(-.27,.62)]);poly('#2d3a31',[P(.5,.62),P(.19,.3),P(.08,.36),P(.27,.62)]);
 poly('#161c1e',[P(-.075,.15),P(.075,.15),P(.1,.24),P(-.1,.24)]);
@@ -477,12 +477,20 @@ function swapGun(){if(!playing||owned.length<2)return;ammos[gun]=ammo;gun=owned[
 function setZoom(v){zoomOn=v;if(!v&&!playing){ads=0;zm=1}document.getElementById('zoom').classList.toggle('on',v)}
 function setStance(v){stance=v;document.getElementById('crouch').classList.toggle('on',v===1);document.getElementById('prone').classList.toggle('on',v===2)}
 function hitEnemy(e,dmg){if(e.remote){netHit(e,dmg);return}if(e.h<=0)return;e.h=Math.max(0,e.h-dmg);e.flinch=.12;e.alert=1;e.lx=px;e.ly=py;if(e.h<=0){score+=e.boss?500:100;kills++;dropLoot(e);feed('💀 قتلت '+(e.boss?'الزعيم':'عدو')+' — '+kills);if(kills%5===0&&!drop){const c=[...reach],[x,y]=c[Math.floor(Math.random()*c.length)].split(',').map(Number);drop={x:x+.5,y:y+.5};feed('📦 طاح صندوق إمداد! شوفو بالأصفر في الخريطة')}}updateHud()}
-function shoot(){if(hidden)return;if(ammo<=0){reload();return}lastShotAt=performance.now();aimLock(1);if(NET)NET.shots++;const G=GUNS[gun];ammo--;shotCd=G.cd;recoil=(gun===2||G.sc||G.boom?1.8:1)*(1-stance*.25);flash=1;shake=Math.max(shake,gun===2||gun===3?.7:.3);soundShoot();updateAmmo();
+// ===== ثقل السلاح: نوابض للارتداد والتمايل =====
+const gunX={v:0,s:0},gunY={v:0,s:0},gunK={v:0,s:0};let lastAng=0,lastPit=0,nearWall=0;
+function spring(o,target,k,c,dt){const n=Math.ceil(dt*120)||1,h=dt/n;for(let i=0;i<n;i++){o.s+=((target-o.v)*k-o.s*c)*h;o.v+=o.s*h}return o.v}
+function gunFeel(dt){if(!dt)return;const da=Math.atan2(Math.sin(angle-lastAng),Math.cos(angle-lastAng)),dp=pitch-lastPit;lastAng=angle;lastPit=pitch;
+const lim=(v,m)=>Math.max(-m,Math.min(m,v));
+spring(gunX,lim(-da/dt*.016,.07),90,14,dt);spring(gunY,lim(dp/dt*.00006,.05),90,14,dt);
+recoil=spring(gunK,0,300,22,dt);
+nearWall+=((cast(angle)<.75?Math.min(1,(.75-cast(angle))/.4):0)-nearWall)*Math.min(1,dt*10)}
+function shoot(){if(hidden)return;if(ammo<=0){reload();return}lastShotAt=performance.now();aimLock(1);if(NET)NET.shots++;const G=GUNS[gun];ammo--;shotCd=G.cd;{const amp=(gun===2||G.sc||G.boom?1.8:1)*(1-stance*.25)*(1-ads*.3),side=Math.random()-.5;gunK.s+=amp*38;gunX.s+=side*amp*.9;if(!lock){pitch=Math.min(innerHeight*.45,pitch+amp*innerHeight*.008);angle+=side*amp*.008}}flash=1;shake=Math.max(shake,gun===2||gun===3?.7:.3);soundShoot();updateAmmo();
 shells.push({x:W*.5+Math.min(H,W*.55)*.34,y:H-Math.min(H,W*.55)*.2,vx:(150+Math.random()*200)*dpr,vy:-(250+Math.random()*150)*dpr,r:0});
-for(const e of enemies)if(Math.hypot(e.x-px,e.y-py)<7){e.alert=1;e.lx=px;e.ly=py}
+for(const e of enemies)if(Math.hypot(e.x-px,e.y-py)<13){e.alert=1;e.lx=px;e.ly=py}
 // the bullet follows the crosshair (seen from the camera); damage depends on the part it hits
 const cm=camera(),mx0=px,my0=py;px=cm.x;py=cm.y;
-const wallD=cast(angle),fov=Math.PI/2.75/zm,horizon=H*.48+pitch*dpr*zm+cm.off,wide=(gun===2?2.2:1)*(CFG.assist?1.8:1);
+const wallD=cast(angle);suppressNear(wallD);const fov=Math.PI/2.75/zm,horizon=H*.48+pitch*dpr*zm+cm.off,wide=(gun===2?2.2:1)*(CFG.assist?1.8:1);
 let best=null,bd=99,part=null;for(const e of enemies){if(e.h<=0)continue;const d=Math.hypot(e.x-px,e.y-py),raw=Math.atan2(e.y-py,e.x-px)-angle,a=Math.atan2(Math.sin(raw),Math.cos(raw));
 if(Math.abs(a)>1||d>=bd||d>wallD+.1||(stance>0&&covered(e.x,e.y)))continue;
 const z=Math.max(.25,d*Math.cos(a)),k=e.boss?1.15:1,h=(cm.e-(H*.48-horizon)*z/(H*1.05*zm)-(e.z||0))/k,min=Math.atan(5*dpr*fov/W),ok=r=>Math.abs(a)<Math.max(min,Math.atan(r*k*wide/d));
@@ -499,10 +507,24 @@ for(let i=0;i<6;i++)sparks.push({x:W/2,y:H*.48,vx:(Math.random()-.5)*260*dpr,vy:
 px=mx0;py=my0;
 if(ammo===0)reload()}
 
+// ===== ذكاء الأعداء: احتماء وضغط والتفاف =====
+const openCell=(x,y)=>reach.has(Math.floor(x)+','+Math.floor(y))&&!blocked(x,y,.23);
+function findCover(e){let best=null,bs=1e9;for(let r=1;r<=5;r++)for(let i=0;i<16;i++){const a=i*Math.PI/8,x=Math.floor(e.x+Math.cos(a)*r)+.5,y=Math.floor(e.y+Math.sin(a)*r)+.5;
+if(!openCell(x,y)||clear(px,py,x,y))continue;const path=findPath(e.x,e.y,x,y);if(!path.length)continue;const sc=path.length+Math.abs(Math.hypot(x-px,y-py)-7)*.3;if(sc<bs){bs=sc;best={x,y}}}return best}
+function findFlank(e){const base=Math.atan2(e.y-py,e.x-px),side=e.phase%2?1:-1;for(const off of [1.6,1.15,-1.6,-1.15])for(const r of [5,3.5,7]){const x=px+Math.cos(base+off*side)*r,y=py+Math.sin(base+off*side)*r;
+if(openCell(x,y)&&clear(px,py,x,y)&&findPath(e.x,e.y,x,y).length)return {x,y}}return null}
+function suppressNear(wallD){for(const e of enemies){if(e.h<=0||e.remote)continue;const dx=e.x-px,dy=e.y-py,along=dx*Math.cos(angle)+dy*Math.sin(angle),side=Math.abs(dy*Math.cos(angle)-dx*Math.sin(angle));
+if(along>0&&along<wallD+.6&&side<.9){e.sup=Math.min(1,(e.sup||0)+.22);e.alert=1;e.lx=px;e.ly=py}}}
+function brain(e,see,d,dt){e.sup=Math.max(0,(e.sup||0)-dt*.22);e.planT=(e.planT||0)-dt;if(e.boss)return;
+if(e.plan){e.planLeft-=dt;const there=Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.35;
+if(e.planLeft<=0||(e.plan==='cover'&&there&&e.sup<.15&&e.planLeft<2)||(e.plan==='flank'&&(there||e.sup>.7))){e.plan=null;e.planT=2+Math.random()*2}return}
+if(e.planT>0||e.alert<=0)return;e.planT=.6;
+if(e.sup>.55||(e.h<e.maxH*.45&&see)){const c=findCover(e);if(c){e.plan='cover';e.goal=c;e.planLeft=4.5;e.think=0}return}
+if(d>3&&d<13&&Math.random()<.2&&!enemies.some(q=>q.h>0&&q.plan==='flank')&&enemies.some(q=>q!==e&&q.h>0&&q.alert>0&&!q.plan)){const f=findFlank(e);if(f){e.plan='flank';e.goal=f;e.planLeft=7;e.think=0}}}
 function enemyShoot(e,d,ally){e.muzzle=.12;noiseBurst(.12,Math.max(.03,.2-d*.015),1500);
 const hit=Math.max(1,Math.round((e.ty?e.ty.dmg:1)*((e.boss?9:4)+Math.floor(stage/20))*[.5,1,1.6][CFG.diff]));
 if(ally){if(Math.random()<.55){ally.hp-=hit;ally.h=ally.hp;if(ally.hp<=0){allies.splice(allies.indexOf(ally),1);allyCount--;document.getElementById('hint').textContent='طاح واحد من أعوانك!'}}return}
-const chance=Math.max(.15,.75-d*(e.ty&&e.ty.range>12?.025:.055))*[1,.65,.4][stance]*(onGround?1:.5)*(Math.hypot(moveX,moveY)>.4?.65:1);
+const chance=Math.max(.15,.75-d*(e.ty&&e.ty.range>12?.025:.055))*[1,.65,.4][stance]*(1-.6*(e.sup||0))*(onGround?1:.5)*(Math.hypot(moveX,moveY)>.4?.65:1);
 if(Math.random()<chance){const ab=Math.min(armor,hit);armor-=ab;hp=Math.max(0,hp-(hit-ab));hurt=.8;shake=.7;if(CFG.vib&&navigator.vibrate)navigator.vibrate(60);const raw=Math.atan2(e.y-py,e.x-px)-angle;hurtDir=Math.atan2(Math.sin(raw),Math.cos(raw))}else tone(1800,.09,'sine',.05,500)}
 
 function clear(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*8);for(let i=1;i<n;i++)if(wall(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n))return false;return true}
@@ -533,7 +555,7 @@ const floorH=onCrate(px,py)?.4:0;if(onGround&&jumpHeight>floorH){onGround=false;
 if(!onGround){jumpVelocity-=9*dt;jumpHeight+=jumpVelocity*dt;if(jumpVelocity<=0&&jumpHeight<=floorH){jumpHeight=floorH;jumpVelocity=0;onGround=true;soundLand()}}
 let nx=px+(Math.cos(angle)*moveY-Math.sin(angle)*moveX)*dt*spd,ny=py+(Math.sin(angle)*moveY+Math.cos(angle)*moveX)*dt*spd;
 if(!blockedP(nx,py))px=nx;if(!blockedP(px,ny))py=ny;
-shotCd-=dt;equip=Math.max(0,equip-dt*2.2);recoil=Math.max(0,recoil-dt*9);flash=Math.max(0,flash-dt*14);hurt=Math.max(0,hurt-dt*1.6);shake=Math.max(0,shake-dt*3);hitMark=Math.max(0,hitMark-dt);
+shotCd-=dt;equip=Math.max(0,equip-dt*2.2);gunFeel(dt);flash=Math.max(0,flash-dt*14);hurt=Math.max(0,hurt-dt*1.6);shake=Math.max(0,shake-dt*3);hitMark=Math.max(0,hitMark-dt);
 walkPhase+=dt*9*Math.min(1,Math.hypot(moveX,moveY));
 aimLock(dt);
 if(reloadT>0){reloadT-=dt;if(reloadT<=0){reloadT=0;ammo=magSize();updateAmmo()}}else if(firing&&shotCd<=0&&equip<.2)shoot();
@@ -543,13 +565,15 @@ enemies.forEach(e=>{e.muzzle=Math.max(0,e.muzzle-dt);e.flinch=Math.max(0,e.flinc
 const d=Math.hypot(px-e.x,py-e.y),see=d<(e.ty?e.ty.range:11)&&sees(e.x,e.y)&&!covered(e.x,e.y);
 {const mdx=e.x-(e.ox??e.x),mdy=e.y-(e.oy??e.y);e.moving=Math.hypot(mdx,mdy)>.003;const want=see?Math.atan2(py-e.y,px-e.x):e.moving?Math.atan2(mdy,mdx):e.face||0;const df=Math.atan2(Math.sin(want-(e.face||0)),Math.cos(want-(e.face||0)));e.face=(e.face||0)+df*Math.min(1,dt*8);e.ox=e.x;e.oy=e.y}
 if(see){e.alert=1;e.lx=px;e.ly=py}else{e.alert=Math.max(0,e.alert-dt*.25);if(e.alert>0&&Math.hypot(e.lx-e.x,e.ly-e.y)<.6)e.alert=0}
-e.cd-=dt;if(e.cd<=0){let t=null,td=see?d:(e.ty?e.ty.range:11);for(const q of allies){const qd=Math.hypot(q.x-e.x,q.y-e.y);if(qd<td&&clear(e.x,e.y,q.x,q.y)){t=q;td=qd}}
+brain(e,see,d,dt);
+e.cd-=dt;if(e.cd<=0&&!(e.plan==='cover'&&e.sup>.35)){let t=null,td=see?d:(e.ty?e.ty.range:11);for(const q of allies){const qd=Math.hypot(q.x-e.x,q.y-e.y);if(qd<td&&clear(e.x,e.y,q.x,q.y)){t=q;td=qd}}
 if((t||see)&&(e.boss||enemyGate<=0)){e.cd=(e.boss?.8:1.5*(e.ty?e.ty.cd:1))+Math.random()*1.2;if(!e.boss)enemyGate=Math.max(.2,.55-stage*.008);enemyShoot(e,td,t)}else e.cd=.2+Math.random()*.3}
 e.mode=(see&&d<(e.ty?e.ty.stop:3.5))?'attack':(e.alert>0?'chase':'patrol');
-e.think-=dt;if(e.think<=0){e.think=.38+(e.phase%6)*.04;e.path=e.alert>0?findPath(e.x,e.y,e.lx,e.ly):[];e.pathAt=0}
+e.think-=dt;if(e.think<=0){e.think=.38+(e.phase%6)*.04;e.path=e.plan?findPath(e.x,e.y,e.goal.x,e.goal.y):e.alert>0?findPath(e.x,e.y,e.lx,e.ly):[];e.pathAt=0}
+if(e.plan)e.mode='chase';
 if(e.mode==='chase'&&e.path.length&&e.flinch<=0){let target=e.path[Math.min(e.pathAt,e.path.length-1)];let tx=target.x-e.x,ty=target.y-e.y,td=Math.hypot(tx,ty);
 if(td<.17&&e.pathAt<e.path.length-1){e.pathAt++;target=e.path[e.pathAt];tx=target.x-e.x;ty=target.y-e.y;td=Math.hypot(tx,ty)}
-if(td>.01){const speed=(e.boss?.7:(.9+(e.phase%3)*.1)*(e.ty?e.ty.sp:1)),vx=tx/td*speed*dt,vy=ty/td*speed*dt;if(!blocked(e.x+vx,e.y,.23))e.x+=vx;if(!blocked(e.x,e.y+vy,.23))e.y+=vy}}});
+if(td>.01){const speed=(e.boss?.7:(.9+(e.phase%3)*.1)*(e.ty?e.ty.sp:1)*(e.plan?1.7:1)),vx=tx/td*speed*dt,vy=ty/td*speed*dt;if(!blocked(e.x+vx,e.y,.23))e.x+=vx;if(!blocked(e.x,e.y+vy,.23))e.y+=vy}}});
 updateHud();draw();
 if(!NET&&hp<=0){playing=false;firing=false;soundGameOver();showEnd(false);return}
 if(!NET&&enemies.every(e=>e.h<=0)){winT+=dt;if(winT>.9){playing=false;firing=false;score+=stage%10===0?500:150;updateHud();showEnd(true);return}}
