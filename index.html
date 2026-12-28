@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LAST CITY</title>
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="LAST CITY is a first-person shooter for phones with sixty stages, several weapons, hired allies, healing zones, crouch, prone and zoom, and an upgrade shop. Move with the on-screen stick, drag to look, and hold to fire. The interface is in Arabic.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -63,7 +64,7 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsB" style="background:#29484a;color:#fff;border:0;border-radius:8px;padding:3px 8px">📊 💬</button><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="board" style="display:none;position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:8px;text-align:center;z-index:4;white-space:nowrap"></div><div id="set"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.5 — ارتداد قوي وأعداء يتحركون</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 2.6 — ملء الشاشة</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -758,6 +759,11 @@ addEventListener('wheel',()=>{if(playing&&performance.now()-(window.lastWheel||0
 // Esc releases the mouse: open the settings (pause). Free the mouse whenever a menu is shown.
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){firing=false;keys.clear();keyMove();if(playing&&document.hasFocus())openSettings()}});
 setInterval(()=>{if(!playing&&document.pointerLockElement)document.exitPointerLock()},150);
+// ===== ملء الشاشة في الهاتف: أي زر في القائمة أو أي لمسة أثناء اللعب =====
+function goFull(){const d=document.documentElement;if(document.fullscreenElement||!matchMedia('(pointer:coarse)').matches||!d.requestFullscreen)return;
+d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#overlay button'))goFull()},true);
+addEventListener('pointerup',()=>{if(playing)goFull()},true);
 setupSettings();makeMap();applyCfg();
 </script>
 </body>
