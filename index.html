@@ -73,7 +73,7 @@ body.pc #keys{display:block;position:absolute;bottom:6px;left:50%;transform:tran
 </div>
 <div id="vs" style="display:none;position:fixed;top:66px;left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:3"><span id="vsT"></span><button id="vsB" style="background:#29484a;color:#fff;border:0;border-radius:8px;padding:3px 8px">📊 💬</button><button id="vsX" style="background:#8a2a22;color:#fff;border:0;border-radius:8px;padding:3px 8px">خروج</button></div>
 <div id="board" style="display:none;position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:8px;text-align:center;z-index:4;white-space:nowrap"></div><div id="set"></div><div id="kf"></div><div id="modebar"></div><div id="wheel"></div><button id="done" class="shopbtn primary">✔ خلاص، حفظ</button><button id="skip" class="shopbtn">تخطّي ⏭</button>
-<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 4.2</div>
+<div id="overlay"><div class="panel"><h1>LAST CITY</h1><div style="color:#9bc5c7;font-weight:800">الإصدار 4.3</div>
 <p>60 مرحلة بخرائط متغيرة، أعداء أقوى، زعماء كل 10 مراحل، ومتجر لتطوير معداتك. حرّك اللاعب بالعصا اليسرى، واسحب على يمين الشاشة للنظر حولك.</p>
 <button id="start">ابدأ اللعب</button> <button id="online" class="shopbtn primary">🌐 أونلاين (حتى 4)</button>
 <p>اقلب الهاتف أفقياً للحصول على أفضل تجربة.</p></div></div>
@@ -1323,7 +1323,7 @@ function pose(e,o){e.duck=o.s===1||!!o.sl;e.prone=o.s===2;e.slide=!!o.sl;e.runni
 // ---------- القوائم ----------
 function mapSelect(cur){return `<select id="campmap" class="sel"><option value="-1"${cur<0?' selected':''}>الحملة (تتبدل كل مرحلة)</option>${THEMES.map((t,i)=>`<option value="${i}"${cur===i?' selected':''}>${t.n}${t.d?' — '+t.d:''}</option>`).join('')}</select>`}
 function mainMenu(){if(NET)netStop();playing=false;resetMode('camp');pills(true);modeBar('');
-showPanel(`<h1>LAST CITY</h1><p class="ver">الإصدار 4.2</p><p><input id="nick" class="sel" maxlength="12" placeholder="اسمك (للتصنيف)" value="${clean(CFG.name)}"></p><p>🗺 ${mapSelect(SEL)}</p>
+showPanel(`<h1>LAST CITY</h1><p class="ver">الإصدار 4.3</p><p><input id="nick" class="sel" maxlength="12" placeholder="اسمك (للتصنيف)" value="${clean(CFG.name)}"></p><p>🗺 ${mapSelect(SEL)}</p>
 <div class="menu"><button id="start" class="shopbtn primary">▶ الحملة</button><button id="mz" class="shopbtn primary">🧟 زومبي</button><button id="mcs" class="shopbtn primary">⚔️ كلاش سكواد</button><button id="mbr" class="shopbtn primary">🪂 باتل رويال</button><button id="online" class="shopbtn">🌐 أونلاين حر</button><button id="mlb" class="shopbtn">🏅 لوحة الصدارة</button></div><p>اقلب التيليفون أفقياً.</p>`);
 const nick=document.getElementById('nick');nick.oninput=()=>{CFG.name=clean(nick.value);saveCfg()};
 const map_=document.getElementById('campmap');map_.onchange=()=>{SEL=+map_.value;CFG.map=SEL;saveCfg()};
@@ -1431,6 +1431,12 @@ function soldier(e,proj,opt={}){const t=performance.now(),face=e.face||0,cf=Math
  const limb=(a,b,r1,r2,c,metal,bias=0)=>{const p=P(a),q=P(b);list.push({d:(p.d+q.d)/2+bias,f:()=>{const R1=Math.max(.6,r1*sc*FY/p.z),R2=Math.max(.6,r2*sc*FY/q.z),dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy),an=Math.atan2(dy,dx),o=l>Math.abs(R1-R2)?Math.acos((R1-R2)/l):0;
   ctx.fillStyle=paint(c,(p.x+q.x)/2,(p.y+q.y)/2,Math.max(R1,R2),metal);ctx.beginPath();if(o){ctx.arc(p.x,p.y,R1,an+o,an-o+Math.PI*2);ctx.arc(q.x,q.y,R2,an-o,an+o);ctx.closePath()}else ctx.arc(p.x,p.y,Math.max(R1,R2),0,7);ctx.fill()}})};
  const ball=(a,r,c,metal,bias=0,ky=1)=>{const p=P(a);list.push({d:p.d+bias,f:()=>{const R=Math.max(.6,r*sc*FY/p.z);ctx.fillStyle=paint(c,p.x,p.y,R,metal);ctx.beginPath();ctx.ellipse(p.x,p.y,R,R*ky,0,0,7);ctx.fill()}})};
+ const cap=(p,q,R1,R2)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy),an=Math.atan2(dy,dx);ctx.beginPath();if(l>Math.abs(R1-R2)+.01){const o=Math.acos((R1-R2)/l);ctx.arc(p.x,p.y,R1,an+o,an-o+Math.PI*2);ctx.arc(q.x,q.y,R2,an-o,an+o);ctx.closePath()}else{const big=R1>R2?p:q;ctx.arc(big.x,big.y,Math.max(R1,R2),0,7)}ctx.fill()};
+ const chain=(pts,rad,c,bias=0)=>{const q=pts.map(P),R=q.map((p,i)=>Math.max(.6,rad[i]*sc*FY/p.z));list.push({d:q.reduce((a,p)=>a+p.d,0)/q.length+bias,f:()=>{const xs=q.map(p=>p.x),m=(Math.min(...xs)+Math.max(...xs))/2,w=(Math.max(...xs)-Math.min(...xs))/2+Math.max(...R);
+  ctx.fillStyle=paint(c,m,q[0].y,w,false);for(let i=1;i<q.length;i++)cap(q[i-1],q[i],R[i-1],R[i])}})};
+ const torso=(spine,rad,side,c,bias=0)=>{const sp=spine.map(P),R=sp.map((p,i)=>Math.max(.6,rad[i]*sc*FY/p.z)),o=side.map(P),round=Math.max(.6,.034*sc*FY/sp[0].z);list.push({d:sp[1].d+bias,f:()=>{const xs=o.map(p=>p.x),m=(Math.min(...xs)+Math.max(...xs))/2,w=(Math.max(...xs)-Math.min(...xs))/2+R[1];
+  ctx.fillStyle=ctx.strokeStyle=paint(c,m,sp[1].y,w,false);for(let i=1;i<sp.length;i++)cap(sp[i-1],sp[i],R[i-1],R[i]);
+  ctx.beginPath();o.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.lineJoin='round';ctx.lineWidth=round*2;ctx.stroke();ctx.fill();ctx.lineJoin='miter'}})};
  if(!fly){ctx.fillStyle=fall?'#7a0505bb':'#0006';ctx.beginPath();ctx.ellipse(sh[0],sh[1],(.2+fall*.15)*FY/sh[2]*sc,.045*FY/sh[2]*sc,0,0,7);ctx.fill()}
  if(fly){const spin=t*.03;ball([0,0,.56],.11,U,true,0,.6);ball([.1,0,.55],.03,Math.floor(t/200)%2?'#ff2a1a':'#ff9a8a',false,-.2);
   for(const [i,j] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const c=Math.cos(spin)*.09,s=Math.sin(spin)*.09;limb([0,0,.57],[i*.14,j*.14,.58],.02,.015,D,true);limb([i*.14+c,j*.14+s,.62],[i*.14-c,j*.14-s,.62],.008,.008,'#aab4bd',true)}}
@@ -1439,14 +1445,15 @@ function soldier(e,proj,opt={}){const t=performance.now(),face=e.face||0,cf=Math
   const chest=[lean*.6,0,.6+up],neck=[lean,0,.69+up],head=[lean+.012,0,.775+up];
   // الرجلين: القدم تبقى على الأرض والركبة تتحسب بـ IK
   for(const side of [-1,1]){const c=ph+(side>0?Math.PI:0),stride=(run?.17:.1)*moving;
-   const foot=[Math.sin(c)*stride-(low>.2&&side<0?.12:0),side*.07,.045+Math.max(0,Math.cos(c))*(run?.12:.065)*moving],hip=[0,side*.062,hipZ],knee=ik(hip,foot,.19,.19,[1,side*.1,0]);
-   limb(hip,knee,.058,.042,U);limb(knee,foot,.044,.031,D);ball(knee,.043,shade(D,1.15),false,-.01);
-   limb([foot[0]-.015,foot[1],foot[2]-.012],[foot[0]+.075,foot[1],foot[2]-.022],.038,.027,'#1d1712',false,-.005)}
-  limb([0,0,hipZ],chest,.088,.112,U,false,.012);limb(chest,neck,.108,.055,U,false,.008);
-  limb([0,-.075,hipZ+.005],[0,.075,hipZ+.005],.042,.042,'#2a2118');
+   const foot=[Math.sin(c)*stride-(low>.2&&side<0?.12:0),side*.062,.045+Math.max(0,Math.cos(c))*(run?.12:.065)*moving],hip=[0,side*.047,hipZ+.01],knee=ik(hip,foot,.19,.19,[1,side*.05,0]);
+   chain([hip,knee,foot],[.058,.041,.031],side*cf*(px-e.x)+side*sf*(py-e.y)>0?U:shade(U,.94),.004);
+   chain([[foot[0]-.012,foot[1],foot[2]-.008],[foot[0]+.068,foot[1],foot[2]-.022]],[.036,.027],'#1d1712',-.006)}
+  torso([[0,0,hipZ+.02],[lean*.4,0,hipZ+.12],chest,neck],[.082,.074,.092,.038],
+   [[lean*.6,-.1,.665+up],[lean*.6,.1,.665+up],[lean*.45,.078,.55+up],[0,.066,hipZ+.09],[0,.078,hipZ+.005],[0,-.078,hipZ+.005],[0,-.066,hipZ+.09],[lean*.45,-.078,.55+up]],U,-.004);
+  chain([[0,-.066,hipZ+.075],[0,.066,hipZ+.075]],[.024,.024],'#2a2118',-.075);
   if(!zom){ball([chest[0]+.05,0,chest[2]-.02],.082,v===2?'#20252a':'#3a4230',false,-.02,1.15);for(const s of [-.055,0,.055])ball([chest[0]+.115,s,chest[2]-.07],.027,'#59634a',false,-.05,1.35);
    limb([chest[0]-.11,-.02,chest[2]-.09],[chest[0]-.11,.02,chest[2]+.02],.062,.062,D,false,.02)}
-  limb(neck,[head[0],0,head[2]-.04],.033,.033,skin);
+  limb([neck[0],0,neck[2]-.025],[head[0],0,head[2]-.035],.037,.034,skin);
   // الراس والوجه
   ball(head,.068,skin,false,-.02,1.14);
   const front=cf*(px-e.x)+sf*(py-e.y)>0;
@@ -1469,8 +1476,9 @@ function soldier(e,proj,opt={}){const t=performance.now(),face=e.face||0,cf=Math
   if(opt.ally)ball([0,0,.99+up],.022,'#2f9bff',false,-.1);
   // اليدين: المرفق بـ IK واليد على السلاح
   const bite=Math.sin(t*.009+(e.phase||0)*2)*.035;
-  for(const side of [1,-1]){const sho=[chest[0],side*.135,chest[2]+.055],hand=zom?[lean+.27,side*.11,.6+up+bite*side]:side>0?[.14,.075,.5+up]:[.24,-.04,.55+up],el=ik(sho,hand,.155,.155,[-.25,side,-.8]);
-   limb(sho,el,.046,.034,zom?U:U,false,-.015);limb(el,hand,.034,.025,zom?skin:L,false,-.03);ball(hand,.028,zom?skin:'#b98a66',false,-.04)}
+  for(const side of [1,-1]){const sho=[chest[0],side*.108,chest[2]+.052],hand=zom?[lean+.27,side*.1,.6+up+bite*side]:side>0?[.14,.07,.5+up]:[.24,-.035,.55+up],el=ik(sho,hand,.155,.155,[-.3,side*.7,-1]);
+   chain([[chest[0],side*.05,chest[2]+.045],sho,el,zom?el:hand],[.05,.046,.033,zom?.033:.025],U,-.02);
+   if(zom)chain([el,hand],[.027,.022],skin,-.035);ball(hand,.027,zom?skin:'#b98a66',false,-.045)}
   if(!zom){const g=(f,s,z)=>[f,s,z+up];limb(g(.09,.12,.5),g(.15,.08,.52),.03,.028,'#8a5a32',false,-.05);limb(g(.15,.08,.52),g(.27,-.07,.565),.03,.028,'#4b535a',true,-.06);limb(g(.27,-.07,.565),g(.37,-.18,.6),.014,.012,'#22272a',true,-.07);limb(g(.19,.03,.525),g(.2,.035,.43),.022,.018,'#22272a',true,-.065);
    if(e.muzzle>0)ball(g(.41,-.22,.615),.055,'#ffd34d',false,-.3)}
   else ball([chest[0]+.1,.03,chest[2]-.02],.045,'#6b1010',false,-.08,1.3);
